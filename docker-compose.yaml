@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    container_name: my-app
+    depends_on:
+      - db
+    environment:
+      DB_URL: jdbc:mysql://db:3306/wipdb
+      DB_USER: root
+      DB_PASSWORD: rps@123
+      DB_RETRY_COUNT: 10
+      DB_RETRY_DELAY: 3000
+    ports:
+      - "8081:80"
+    networks:
+      - app-network
+    stdin_open: true
+    tty: true
+    restart: on-failure
+
+  db:
+    image: mysql:8.0
+    container_name: my-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wipdb
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
